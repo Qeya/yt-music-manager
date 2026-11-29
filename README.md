@@ -7,12 +7,16 @@
   <img src="https://img.shields.io/badge/Vision-Apple_Vision_%2B_OCR-111113?style=flat&logo=apple&logoColor=white" alt="Apple Vision and Tesseract OCR" />
   <img src="https://img.shields.io/badge/API-YouTube_Data_v3-FF0000?style=flat&logo=youtube&logoColor=white" alt="YouTube Data API v3" />
   <img src="https://img.shields.io/badge/Tooling-uv-DE5FE9?style=flat&logo=astral&logoColor=white" alt="uv" />
+  <a href="https://www.youtube.com/@%E4%B9%87vo"><img src="https://img.shields.io/badge/YouTube-@%E4%B9%87vo-FF0000?style=flat&logo=youtube&logoColor=white" alt="YouTube Channel" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS_(Apple_Silicon)-222222?style=flat&logo=apple&logoColor=white" alt="macOS Apple Silicon" />
 </p>
 
 An automated local music generation, media mastering, and YouTube publishing pipeline (`yt-music-manager`) engineered to run end-to-end on consumer hardware (**8 GB Apple Silicon**).
 
 Instead of wrapping slow cloud APIs, the system combines an **algorithmic harmonic Markov + AABA MIDI composer**, **multi-threaded SoundFont synthesis (`FluidSynth`)**, **Apple Vision + Tesseract OCR media filtering**, **$O(1)$-memory streaming PCM16 audio mastering**, **FFmpeg video assembly** (16:9 mixes + 9:16 Shorts), and **YouTube Data API v3 OAuth2 publishing with playlist management**.
+
+> [!TIP]
+> **Live Output:** Check out mixes and vertical Short funnels rendered and published end-to-end by this pipeline on the YouTube channel [**@乇vo**](https://www.youtube.com/@%E4%B9%87vo).
 
 ---
 
