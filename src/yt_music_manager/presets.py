@@ -2,7 +2,62 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+
+
+def format_duration_phrase(seconds: float | None) -> str:
+    """Format duration in seconds into a natural English phrase for video descriptions.
+
+    Examples:
+        - 2700s -> '45 minutes'
+        - 3600s -> '1 hour'
+        - 5400s -> '1.5 hours'
+        - 7200s -> '2 hours'
+        - 60s -> '1 minute'
+    """
+    if seconds is None or seconds <= 0:
+        return ""
+    if seconds < 60:
+        sec = max(1, int(round(seconds)))
+        return f"{sec} second" if sec == 1 else f"{sec} seconds"
+    minutes = round(seconds / 60.0)
+    if 55 <= minutes <= 65:
+        return "1 hour"
+    if minutes < 55:
+        return f"{int(minutes)} minute" if minutes == 1 else f"{int(minutes)} minutes"
+    hours = minutes / 60.0
+    if hours.is_integer():
+        h = int(hours)
+        return f"{h} hour" if h == 1 else f"{h} hours"
+    if abs(minutes - round(hours) * 60) <= 4:
+        h = int(round(hours))
+        return f"{h} hour" if h == 1 else f"{h} hours"
+    half_h = round(hours * 2) / 2
+    if abs(minutes - half_h * 60) <= 4:
+        return f"{half_h:.1f} hours"
+    return f"{hours:.1f} hours"
+
+
+def format_description_header(header: str, duration_seconds: float | None = None) -> str:
+    """Format description header by dynamically updating duration placeholders or '1 hour of' prefixes."""
+    if not header or not header.strip():
+        return ""
+    if duration_seconds is None or duration_seconds <= 0:
+        return header
+    phrase = format_duration_phrase(duration_seconds)
+    if not phrase:
+        return header
+
+    if "{duration}" in header:
+        return header.replace("{duration}", phrase)
+
+    pattern = r"^(?:1\s*(?:hour|hr|h))\s+of\s+"
+    if re.search(pattern, header.strip(), flags=re.IGNORECASE):
+        leading_ws = len(header) - len(header.lstrip())
+        return header[:leading_ws] + re.sub(pattern, f"{phrase} of ", header.lstrip(), count=1, flags=re.IGNORECASE)
+
+    return header
 
 
 @dataclass(frozen=True)
@@ -27,6 +82,10 @@ class StationPreset:
     funkiness: float             # 0.0 (ambient) .. 1.0 (pocket funk)
     prompts: tuple[str, ...]
     tags: tuple[str, ...]
+
+    def format_description_line(self, duration_seconds: float | None = None) -> str:
+        """Return the description line formatted with dynamic mix duration."""
+        return format_description_header(self.description_line, duration_seconds)
 
 
 PRESETS: dict[str, StationPreset] = {

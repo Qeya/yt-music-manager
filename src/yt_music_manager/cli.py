@@ -216,6 +216,7 @@ def _cmd_make_short(args: argparse.Namespace) -> int:
         full_mix_title=full_title,
         tags=list(preset.tags),
         clip_seconds=args.seconds,
+        mix_duration_seconds=args.mix_duration,
     )
     print(f"Short ready: {res.video_path} ({res.duration_seconds:.1f}s)")
     print(f"Short metadata: {res.metadata_path}")
@@ -446,6 +447,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_short.add_argument("--archive-id", default="tape_01")
     p_short.add_argument("--title", default="")
     p_short.add_argument("--seconds", type=float, default=25.0)
+    p_short.add_argument("--mix-duration", type=float, default=None, help="Full mix duration in seconds (auto-detected from clips if omitted)")
     p_short.add_argument("--shorts-dir", default="shorts")
     p_short.set_defaults(func=_cmd_make_short)
 

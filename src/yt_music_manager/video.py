@@ -15,6 +15,8 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import resample_poly
 
+from yt_music_manager.presets import format_description_header
+
 TARGET_SAMPLE_RATE = 44100
 
 
@@ -412,7 +414,8 @@ def build_video_bundle(
     else:
         render_static_video(thumbnail_path, master_wav, video_mp4)
 
-    description = format_chapters_description(chapters, header=description_header)
+    header = format_description_header(description_header, duration_sec)
+    description = format_chapters_description(chapters, header=header)
     payload = {
         "title": title,
         "description": description,
