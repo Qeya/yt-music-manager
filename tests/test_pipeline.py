@@ -14,7 +14,12 @@ from scipy.io import wavfile
 
 from yt_music_manager.audio import GenerationConfig
 from yt_music_manager.cli import _format_title, build_parser
-from yt_music_manager.presets import PRESETS, get_preset
+from yt_music_manager.presets import (
+    PRESETS,
+    format_description_header,
+    format_duration_phrase,
+    get_preset,
+)
 from yt_music_manager.shorts import ShortResult, build_short_bundle, format_mix_length_label
 from yt_music_manager.symbolic import SongSpec, SymbolicMusicGenerator, compose_song_midi
 from yt_music_manager.thumbnails import (
@@ -171,7 +176,8 @@ def test_stitch_motion_mp4_and_short_funnel(tmp_path: Path) -> None:
     assert bundle.video_path.exists() and bundle.video_path.stat().st_size > 1000
     meta = json.loads(bundle.metadata_path.read_text(encoding="utf-8"))
     assert meta["title"] == "tape_01 // lobby funk · floor 4"
-    assert meta["description"].startswith(preset.description_line)
+    assert meta["description"].startswith(preset.format_description_line(bundle.duration_seconds))
+    assert "smooth 70s rhodes, lobby funk & laid-back background groove." in meta["description"]
     assert meta["playlist_name"] == "lobby funk"
     assert len(meta["chapters"]) == 3
 
@@ -184,13 +190,17 @@ def test_stitch_motion_mp4_and_short_funnel(tmp_path: Path) -> None:
         full_mix_title=title,
         tags=list(preset.tags),
         clip_seconds=8.0,
+        mix_duration_seconds=2700.0,
     )
     assert short_res.video_path.exists() and short_res.poster_path.exists()
     short_meta = json.loads(short_res.metadata_path.read_text(encoding="utf-8"))
-    assert "full mix:" in short_meta["description"]
+    assert "full 45m mix:" in short_meta["description"]
+    assert format_mix_length_label(2700) == "45m"
     assert format_mix_length_label(3600) == "1h"
+    assert format_mix_length_label(3851) == "1h"
     assert format_mix_length_label(1800) == "30m"
     assert format_mix_length_label(5400) == "1.5h"
+    assert format_mix_length_label(7200) == "2h"
     assert format_mix_length_label(None) == ""
     ffprobe = shutil.which("ffprobe")
     if ffprobe:
@@ -246,3 +256,50 @@ def test_generation_config_and_cli_defaults() -> None:
     assert args.visual_mode == "motion"
     assert args.crossfade_seconds == 8.0
     assert args.no_short is False
+
+
+def test_dynamic_duration_formatting() -> None:
+    # 1. format_duration_phrase
+    assert format_duration_phrase(None) == ""
+    assert format_duration_phrase(0) == ""
+    assert format_duration_phrase(30) == "30 seconds"
+    assert format_duration_phrase(60) == "1 minute"
+    assert format_duration_phrase(1800) == "30 minutes"
+    assert format_duration_phrase(2700) == "45 minutes"
+    assert format_duration_phrase(2813.56) == "47 minutes"
+    assert format_duration_phrase(3600) == "1 hour"
+    assert format_duration_phrase(3851) == "1 hour"
+    assert format_duration_phrase(5400) == "1.5 hours"
+    assert format_duration_phrase(7200) == "2 hours"
+
+    # 2. format_description_header
+    assert format_description_header("", 2700) == ""
+    assert (
+        format_description_header("1 hour of warm 1970s rhodes, bossa nova & chill elevator jazz.", 2700)
+        == "45 minutes of warm 1970s rhodes, bossa nova & chill elevator jazz."
+    )
+    assert (
+        format_description_header("1h of warm 1970s rhodes", 2700)
+        == "45 minutes of warm 1970s rhodes"
+    )
+    assert (
+        format_description_header("{duration} of warm 1970s rhodes", 2700)
+        == "45 minutes of warm 1970s rhodes"
+    )
+    assert (
+        format_description_header("1 hour of quiet cafe piano", 3600)
+        == "1 hour of quiet cafe piano"
+    )
+    assert (
+        format_description_header("1 hour of quiet cafe piano", 5400)
+        == "1.5 hours of quiet cafe piano"
+    )
+    assert format_description_header("Custom title unchanged", 2700) == "Custom title unchanged"
+
+    # 3. preset.format_description_line
+    preset = get_preset("elevator_bossa")
+    assert preset.format_description_line(None) == preset.description_line
+    assert preset.format_description_line(2700).startswith("45 minutes of warm 1970s rhodes")
+    assert preset.format_description_line(3600).startswith("1 hour of warm 1970s rhodes")
+    assert preset.format_description_line(5400).startswith("1.5 hours of warm 1970s rhodes")
+    assert preset.format_description_line(7200).startswith("2 hours of warm 1970s rhodes")

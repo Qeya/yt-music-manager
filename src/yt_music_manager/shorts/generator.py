@@ -93,14 +93,38 @@ def format_mix_length_label(seconds: float | None) -> str:
     if seconds is None or seconds <= 0:
         return ""
     minutes = round(seconds / 60.0)
-    if minutes >= 60:
+    if 55 <= minutes <= 65:
+        return "1h"
+    if minutes >= 66:
         hours = minutes / 60.0
         if hours.is_integer():
             return f"{int(hours)}h"
+        if abs(minutes - round(hours) * 60) <= 4:
+            return f"{int(round(hours))}h"
+        half_h = round(hours * 2) / 2
+        if abs(minutes - half_h * 60) <= 4:
+            return f"{half_h:.1f}h"
         return f"{hours:.1f}h"
     if minutes > 0:
         return f"{int(minutes)}m"
     return ""
+
+
+def _estimate_source_wavs_duration(wav_paths: list[Path]) -> float | None:
+    """Sum duration of source WAV files using wave header inspection."""
+    import wave
+
+    total = 0.0
+    for p in wav_paths:
+        try:
+            with wave.open(str(p), "rb") as wf:
+                frames = wf.getnframes()
+                rate = wf.getframerate()
+                if rate > 0:
+                    total += frames / float(rate)
+        except Exception:
+            continue
+    return total if total > 0 else None
 
 
 def render_short_poster(
@@ -170,6 +194,9 @@ def build_short_bundle(
     short_wav = shorts_dir / f"{short_name}.wav"
     short_mp4 = shorts_dir / f"{short_name}.mp4"
     meta_json = shorts_dir / f"{short_name}_metadata.json"
+
+    if mix_duration_seconds is None and source_wavs:
+        mix_duration_seconds = _estimate_source_wavs_duration(source_wavs)
 
     duration_label = format_mix_length_label(mix_duration_seconds)
     mix_label = f"full {duration_label} mix" if duration_label else "full mix"
