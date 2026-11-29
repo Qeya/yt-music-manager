@@ -1,5 +1,5 @@
 [project]
-name = "lol"
+name = "yt-music-manager"
 version = "0.1.0"
 description = "Automated local music synthesis, FFmpeg media pipeline, and YouTube Data API v3 publishing manager"
 readme = "README.md"
@@ -26,8 +26,7 @@ dev = [
 ]
 
 [project.scripts]
-lol = "lol:main"
-yt-music-manager = "lol:main"
+yt-music-manager = "yt_music_manager:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

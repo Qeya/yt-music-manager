@@ -13,7 +13,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from lol.video import TrackInput, build_video_bundle
+from yt_music_manager.video import TrackInput, build_video_bundle
 
 
 def create_tape_variant(src_wav: Path, dest_wav: Path, *, mode: str) -> Path:

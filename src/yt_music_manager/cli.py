@@ -10,12 +10,12 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from lol.presets import PRESETS, StationPreset, get_preset
-from lol.shorts import build_short_bundle
-from lol.symbolic import SymbolicMusicGenerator
-from lol.thumbnails import fetch_and_prepare_cats, fetch_cat_on_spot, render_thumbnail
-from lol.video import TrackInput, build_video_bundle
-from lol.youtube import BRAILLE_BLANK, load_upload_config_from_metadata, upload_video
+from yt_music_manager.presets import PRESETS, StationPreset, get_preset
+from yt_music_manager.shorts import build_short_bundle
+from yt_music_manager.symbolic import SymbolicMusicGenerator
+from yt_music_manager.thumbnails import fetch_and_prepare_cats, fetch_cat_on_spot, render_thumbnail
+from yt_music_manager.video import TrackInput, build_video_bundle
+from yt_music_manager.youtube import BRAILLE_BLANK, load_upload_config_from_metadata, upload_video
 
 
 def _next_tape_id(out_root: Path, dry_run: bool = False) -> str:
@@ -117,7 +117,7 @@ def _generate_tracks(
             progress_cb=lambda i, n, p, sec: print(f"  [{i}/{n}] {p.name} ({sec:.2f}s)"),
         )
 
-    from lol.audio import GenerationConfig, LocalMusicGenerator
+    from yt_music_manager.audio import GenerationConfig, LocalMusicGenerator
 
     mgen = LocalMusicGenerator(
         GenerationConfig(

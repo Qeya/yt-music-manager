@@ -1,6 +1,6 @@
 # YT Music Manager
 
-An automated local music generation, media mastering, and YouTube publishing pipeline (`yt-music-manager` / `lol`) engineered to run end-to-end on consumer hardware (**8 GB Apple Silicon**).
+An automated local music generation, media mastering, and YouTube publishing pipeline (`yt-music-manager`) engineered to run end-to-end on consumer hardware (**8 GB Apple Silicon**).
 
 Instead of wrapping slow cloud APIs, the system combines an **algorithmic harmonic Markov + AABA MIDI composer**, **multi-threaded SoundFont synthesis (`FluidSynth`)**, **Apple Vision + Tesseract OCR media filtering**, **$O(1)$-memory streaming PCM16 audio mastering**, **FFmpeg video assembly** (16:9 mixes + 9:16 Shorts), and **YouTube Data API v3 OAuth2 publishing with playlist management**.
 
@@ -108,7 +108,7 @@ Run live and publish both the 1-hour mix (assigned to its mood playlist) and Sho
 uv run yt-music-manager run --preset funky_lobby --minutes 60 --privacy private
 ```
 
-Additional commands & flags (`lol` is also registered as a short alias):
+Additional commands & flags:
 - `uv run yt-music-manager presets` — list configured mood profiles
 - `uv run yt-music-manager preview-cats --count 12` — generate an OCR + Vision-filtered contact sheet
 - `--no-short` — skip the 9:16 Short funnel

@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 from scipy.io import wavfile
 
-from lol.video import (
+from yt_music_manager.video import (
     TARGET_SAMPLE_RATE,
     _load_wav_stereo_float,
     _normalize_rms,

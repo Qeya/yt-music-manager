@@ -14,8 +14,8 @@ import torch
 from scipy.io import wavfile
 from transformers import AutoProcessor, MusicgenForConditionalGeneration
 
-from lol.presets import StationPreset, get_preset
-from lol.video import TrackInput
+from yt_music_manager.presets import StationPreset, get_preset
+from yt_music_manager.video import TrackInput
 
 DEFAULT_MODEL_ID = "facebook/musicgen-small"
 # MusicGen generates ~50 autoregressive frames per second of audio;

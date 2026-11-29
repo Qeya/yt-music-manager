@@ -14,8 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from lol.presets import StationPreset, get_preset
-from lol.video import TrackInput
+from yt_music_manager.presets import StationPreset, get_preset
+from yt_music_manager.video import TrackInput
 
 DEFAULT_SOUNDFONT_CANDIDATES: tuple[Path, ...] = (
     Path("assets/soundfonts/GeneralUser_GS.sf2"),

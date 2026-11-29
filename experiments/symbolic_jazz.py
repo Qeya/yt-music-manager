@@ -19,7 +19,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from lol.video import TrackInput, build_video_bundle
+from yt_music_manager.video import TrackInput, build_video_bundle
 
 
 # --- Minimal Standard MIDI File (Type 1) writer with zero external dependencies ---

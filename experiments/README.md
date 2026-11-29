@@ -13,7 +13,7 @@ MusicGen-Small is memory-bandwidth bound at `batch=1`. Generating 4 tracks in pa
 | `b4_cfg3` | 4 | 3.0 | 60s | 49.4s | **1.21x RT** | **~49 min** |
 | `b4_cfg1` | 4 | 1.0 | 60s | 29.0s | **2.07x RT** | **~29 min** |
 
-* **Takeaway:** Setting `batch_size=4` with `guidance_scale=3.0` (now the default in `lol`) speeds up local generation **2.65x** without sacrificing prompt quality (~49 minutes for 60 minutes of 100% unique AI music). Dropping `guidance_scale` to `1.0` hits ~29 minutes, though occasional clips can be quieter or looser on instrumentation.
+* **Takeaway:** Setting `batch_size=4` with `guidance_scale=3.0` (now the default in `yt-music-manager`) speeds up local generation **2.65x** without sacrificing prompt quality (~49 minutes for 60 minutes of 100% unique AI music). Dropping `guidance_scale` to `1.0` hits ~29 minutes, though occasional clips can be quieter or looser on instrumentation.
 
 ## 2. Tape-Variation Motif Remix (`motif_remix.py`)
 
@@ -37,4 +37,4 @@ Generates 45 unique full-length (~85s) jazz/bossa nova tunes via a harmonic Mark
 ## 4. Local vs Cloud GPU VPS
 
 * **Local (`batch=4`):** Free, offline, ~49 min for 1h of 100% unique audio (or ~15 min with `motif_remix.py`).
-* **Cloud GPU (e.g. rented T4/L4/A10G VPS):** Running the exact same `lol generate-audio` script on a rented NVIDIA GPU (~$0.20–$0.50/hr) typically runs `musicgen-small` at 5x–15x real-time, producing an entire hour in a few minutes if you ever want bulk batch runs.
+* **Cloud GPU (e.g. rented T4/L4/A10G VPS):** Running the exact same `yt-music-manager generate-audio` script on a rented NVIDIA GPU (~$0.20–$0.50/hr) typically runs `musicgen-small` at 5x–15x real-time, producing an entire hour in a few minutes if you ever want bulk batch runs.

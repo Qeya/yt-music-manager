@@ -10,7 +10,7 @@ import torch
 from scipy.io import wavfile
 from transformers import AutoProcessor, MusicgenForConditionalGeneration
 
-from lol.presets import get_preset
+from yt_music_manager.presets import get_preset
 
 OUT_DIR = Path("experiments/out/bench_batching")
 

@@ -12,12 +12,12 @@ import numpy as np
 from PIL import Image
 from scipy.io import wavfile
 
-from lol.audio import GenerationConfig
-from lol.cli import _format_title, build_parser
-from lol.presets import PRESETS, get_preset
-from lol.shorts import build_short_bundle
-from lol.symbolic import SongSpec, SymbolicMusicGenerator, compose_song_midi
-from lol.thumbnails import (
+from yt_music_manager.audio import GenerationConfig
+from yt_music_manager.cli import _format_title, build_parser
+from yt_music_manager.presets import PRESETS, get_preset
+from yt_music_manager.shorts import build_short_bundle
+from yt_music_manager.symbolic import SongSpec, SymbolicMusicGenerator, compose_song_midi
+from yt_music_manager.thumbnails import (
     ThumbnailCandidate,
     build_contact_sheet,
     detect_cat_box,
@@ -27,14 +27,14 @@ from lol.thumbnails import (
     pick_from_preview,
     render_thumbnail,
 )
-from lol.video import (
+from yt_music_manager.video import (
     TrackInput,
     build_video_bundle,
     format_chapters_description,
     format_timestamp,
     stitch_tracks_crossfade,
 )
-from lol.youtube import BRAILLE_BLANK, UploadConfig, build_upload_body, upload_video
+from yt_music_manager.youtube import BRAILLE_BLANK, UploadConfig, build_upload_body, upload_video
 
 
 def _write_sine_wav(path: Path, freq_hz: float, seconds: float = 4.0, sr: int = 32000) -> Path:
