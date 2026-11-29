@@ -1,4 +1,4 @@
-"""Unit and integration tests for Wanderer Archives pipeline."""
+"""Unit and integration tests for the YT Music Manager pipeline."""
 
 from __future__ import annotations
 

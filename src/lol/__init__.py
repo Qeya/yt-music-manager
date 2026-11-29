@@ -1,4 +1,4 @@
-"""Wanderer Archives automated YouTube music pipeline."""
+"""Automated local music synthesis and YouTube publishing pipeline."""
 
 from lol.cli import main
 

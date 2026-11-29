@@ -174,7 +174,7 @@ def build_short_bundle(
         if short_wav.exists():
             short_wav.unlink()
 
-    short_tags = list(dict.fromkeys([*(tags or []), "shorts", "wanderer archives"]))
+    short_tags = list(dict.fromkeys([*(tags or []), "shorts", "background music"]))
     payload = {
         "title": f"{title} #shorts" if "#shorts" not in title.lower() else title,
         "description": f"full 1h mix: {full_mix_title}\n\n#shorts #jazz #elevator",

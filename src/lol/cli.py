@@ -1,4 +1,4 @@
-"""CLI entrypoint for the Wanderer Archives automated video pipeline."""
+"""CLI entrypoint for the automated YouTube music synthesis and publishing pipeline."""
 
 from __future__ import annotations
 
@@ -399,7 +399,10 @@ def _add_audio_args(parser: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="lol", description="Wanderer Archives automated YouTube mix pipeline")
+    parser = argparse.ArgumentParser(
+        prog="yt-music-manager",
+        description="Automated local music synthesis, FFmpeg mastering, and YouTube Data API v3 publishing pipeline",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_presets = sub.add_parser("presets", help="List available music station moods")

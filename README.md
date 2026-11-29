@@ -1,74 +1,84 @@
-# Wanderer Archives (`lol`)
+# YT Music Manager
 
-Automated local AI background-music radio station, Vision-verified wide-cat thumbnail pipeline, 9:16 YouTube Shorts funnel, and YouTube Data API v3 uploader for `@wandererarchives`.
+An automated local music generation, media mastering, and YouTube publishing pipeline (`yt-music-manager` / `lol`) engineered to run end-to-end on consumer hardware (**8 GB Apple Silicon**).
 
-Built and benchmarked on an **8 GB Apple Silicon (A18 Pro)** Mac—replacing slow autoregressive waveform generation (~131 min per hour of audio) with a **harmonic Markov + AABA symbolic jazz/funk composer and parallel FluidSynth renderer** that generates and masters a full **60-minute 1080p MP4 in ~1 minute**.
+Instead of wrapping slow cloud APIs, the system combines an **algorithmic harmonic Markov + AABA MIDI composer**, **multi-threaded SoundFont synthesis (`FluidSynth`)**, **Apple Vision + Tesseract OCR media filtering**, **$O(1)$-memory streaming PCM16 audio mastering**, **FFmpeg video assembly** (16:9 mixes + 9:16 Shorts), and **YouTube Data API v3 OAuth2 publishing with playlist management**.
 
 ---
 
-## Visual Preview
+## Key Engineering Highlights
 
-| 16:9 Mix Frame (Rock-Steady Wide Cat + Progress Bar) | 9:16 YouTube Short Funnel |
+* **~100x Local Generation Speedup via Architecture Pivot:** Profiled `facebook/musicgen-small` on 8 GB Apple Silicon MPS (`0.46x` real-time at `batch=1`, `1.21x` at `batch=4`—~49–131 min per hour of audio due to sequential autoregressive memory-bandwidth limits) and introduced a symbolic Markov jazz/funk composer + parallel FluidSynth renderer that produces **64+ minutes of unique 44.1 kHz stereo audio in 16.8 seconds** (**76.3s** total including full MP4 render).
+* **$O(1)$-RAM Streaming Audio Mastering:** Replaced in-memory array concatenation ($O(N^2)$ copies causing swap thrashing on 8 GB RAM) with a chunk-streaming RMS normalizer and equal-power cosine/sine crossfader (`8s` default) writing PCM16 frames directly to disk.
+* **Jitter-Free FFmpeg Progress Overlay:** Replaced integer-rounded `zoompan` motion with a single-pass `scale`/`drawbox`/`crop`/`overlay` filtergraph rendering a smooth bottom progress bar across a 60-minute `1920x1080` video in **~20–35 seconds** (`-tune stillimage -preset ultrafast`).
+* **Automated Visual Quality Gates:** Filters fetched thumbnails with **Tesseract TSV OCR** (`--psm 11`, confidence-weighted to ignore fur/texture noise while catching captions/labels) and **Apple Vision (`VNRecognizeAnimalsRequest`)** to reject occluded/missing subjects and center-align wide-aspect framing.
+* **Resilient YouTube Publishing & Shorts Cross-Funnel:** Handles OAuth2 token persistence, automatic re-auth on 7-day Testing-mode refresh expiry, resumable chunked uploads, mood-based playlist creation/insertion, auto-generated chapter timestamps, and 9:16 vertical Shorts (`shorts/`).
+
+---
+
+## Visual Pipeline Output
+
+| 16:9 Master Frame (`1920x1080` + Progress Bar) | 9:16 Vertical Short Funnel (`1080x1920`) |
 | :---: | :---: |
-| ![Wide blep cat with progress bar](docs/screenshots/wide_blep_progress.jpg) | ![Vertical Short funnel poster](docs/screenshots/short_poster.jpg) |
+| ![Master frame with progress bar](docs/screenshots/wide_blep_progress.jpg) | ![Vertical Short funnel poster](docs/screenshots/short_poster.jpg) |
 
-**Automated Wide-Cat Fetch & Filtering (`preview-cats` contact sheet):**
+**Automated Candidate Fetch, OCR + Apple Vision Filtering (`preview-cats`):**
 
 ![Cat preview contact sheet](docs/screenshots/cat_contact_sheet.jpg)
 
 ---
 
-## Architecture
+## System Architecture
 
 ```text
-[Station Mood]    ──▶ AI Harmonic Markov + AABA Composer ──▶ FluidSynth (GeneralUser_GS.sf2) + FFmpeg Tape EQ
-                                                                            │
-[On-the-spot Cat] ──▶ Tesseract TSV OCR + Apple Vision Box ──▶ 1920x1080    ├─▶ Streaming O(1) 8s Crossfade
-                      (rejects text & hidden-box cats)        funny-stretch │             │
-                                                                            ▼             ▼
-                                                                  Rock-Steady Cat + Bottom Progress Bar
-                                                                                    │
-                                                              ┌─────────────────────┴──────────────────────┐
-                                                              ▼                                            ▼
-                                                   16:9 Mix MP4 + Chapters                     9:16 Short Funnel (shorts/)
-                                                              │                                            │
-                                                              └─────────────────────┬──────────────────────┘
-                                                                                    ▼
-                                                                   YouTube Data API v3 (OAuth2 + Playlists)
+[Mood Profile]    ──▶ Harmonic Markov + AABA Composer ──▶ FluidSynth (GeneralUser_GS.sf2) + FFmpeg Tape EQ
+                                                                        │
+[Candidate Fetch] ──▶ Tesseract OCR + Apple Vision Box ──▶ 1920x1080    ├─▶ Streaming O(1) 8s Crossfade
+                      (filters text & occluded subjects)  aspect crop   │             │
+                                                                        ▼             ▼
+                                                              Rock-Steady Frame + Progress Bar Overlay
+                                                                                │
+                                                          ┌─────────────────────┴──────────────────────┐
+                                                          ▼                                            ▼
+                                               16:9 Mix MP4 + Chapters                     9:16 Short Funnel (shorts/)
+                                                          │                                            │
+                                                          └─────────────────────┬──────────────────────┘
+                                                                                ▼
+                                                               YouTube Data API v3 (OAuth2 + Playlists)
 ```
 
 ---
 
-## Station Moods (`tape_01 // {vibe} · {liminal place}`)
+## Performance Benchmarks (Apple A18 Pro, 8 GB Unified Memory)
 
-Each mood sets its own groove pattern, BPM range, chordal/lead instruments, bass style, and analog tape EQ:
+Full benchmark scripts (`bench_batching.py`, `motif_remix.py`, `symbolic_jazz.py`) live in [experiments/README.md](experiments/README.md):
 
-| Preset Key | Vibe Label | Musical DNA | Example Title |
-| :--- | :--- | :--- | :--- |
-| `elevator_bossa` | `elevator bossa` | Rhodes, bossa clave, subtle guitar chucks, upright bass, vibes/flute | `tape_01 // elevator bossa · floor 7` |
-| `funky_lobby` | `lobby funk` | Syncopated 70s Rhodes/EP, fingered bass octave pickups, clean guitar pocket | `tape_02 // lobby funk · night reception` |
-| `late_night_jazz` | `midnight jazz` | Slow swing ride, walking upright bass, muted trumpet & tenor sax | `tape_03 // midnight jazz · 3am lounge` |
-| `lounge_fusion` | `resort fusion` | 80s DX7 EP, warm synth pad, fretless bass, clean chorus guitar | `tape_04 // resort fusion · ocean view` |
-| `ambient_cafe` | `rainy cafe` | Sparse felt piano/Rhodes, warm pad, quiet upright bass, soft shaker | `tape_05 // rainy cafe · window seat` |
+| Backend / Configuration | Audio Generated | Wall Time | Throughput | Est. 1h Mix |
+| :--- | ---: | ---: | ---: | ---: |
+| `musicgen-small` (MPS `fp16`, `batch=1, cfg=3.0`) | 15s | 32.8s | 0.46x RT | ~131 min |
+| `musicgen-small` (MPS `fp16`, `batch=4, cfg=3.0`) | 60s | 49.4s | 1.21x RT | ~49 min |
+| `musicgen-small` (MPS `fp16`, `batch=4, cfg=1.0`) | 60s | 29.0s | 2.07x RT | ~29 min |
+| **Symbolic Composer + FluidSynth (6 threads)** | **64.17 min** | **16.8s** *(audio)* / **76.3s** *(+MP4)* | **229x RT** *(audio)* | **~1.3 min** |
 
 ---
 
-## Local Performance Benchmarks (Apple A18 Pro, 8 GB RAM)
+## Mood Profiles
 
-Full scripts and analysis live in [experiments/README.md](experiments/README.md):
+Each profile configures distinct groove templates, BPM ranges, chord extensions, instrumentation, and analog low-pass roll-off:
 
-| Engine | Config | Audio Generated | Wall Time | Est. 1h Mix Time |
-| :--- | :--- | ---: | ---: | ---: |
-| `facebook/musicgen-small` (MPS `float16`) | `batch=1, cfg=3.0` | 15s | 32.8s | ~131 min |
-| `facebook/musicgen-small` (MPS `float16`) | `batch=4, cfg=3.0` | 60s | 49.4s | ~49 min |
-| `facebook/musicgen-small` (MPS `float16`) | `batch=4, cfg=1.0` | 60s | 29.0s | ~29 min |
-| **Symbolic Composer + FluidSynth (6 threads)** | `GeneralUser_GS.sf2` | **64.17 min** | **16.8s** *(audio)* / **76.3s** *(+MP4)* | **~1.3 min** |
+| Key | Label | Instrumentation & Feel |
+| :--- | :--- | :--- |
+| `elevator_bossa` | `elevator bossa` | Rhodes EP, bossa clave, muted guitar chucks, upright bass, vibes/flute |
+| `funky_lobby` | `lobby funk` | Syncopated 70s Rhodes/EP, fingered bass octave pickups, clean guitar pocket |
+| `late_night_jazz` | `midnight jazz` | Swung ride, walking upright bass, muted trumpet & tenor sax |
+| `lounge_fusion` | `resort fusion` | 80s DX7 EP, warm synth pad, fretless bass, clean chorus guitar |
+| `ambient_cafe` | `rainy cafe` | Sparse felt piano/Rhodes, warm pad, quiet upright bass, soft shaker |
 
 ---
 
 ## Setup
 
-1. Install Python dependencies via `uv`:
+1. Install Python dependencies with `uv`:
    ```bash
    uv sync
    ```
@@ -76,8 +86,8 @@ Full scripts and analysis live in [experiments/README.md](experiments/README.md)
    ```bash
    brew install ffmpeg tesseract fluid-synth
    ```
-3. SoundFont: Place `GeneralUser_GS.sf2` in `assets/soundfonts/GeneralUser_GS.sf2` (automatically falls back to macOS `/System/Library/Components/CoreAudio.component/Contents/Resources/gs_instruments.dls` if absent).
-4. Optional `.env` keys for Pexels or Unsplash thumbnails (uses The Cat API with zero keys by default):
+3. SoundFont: Place `GeneralUser_GS.sf2` at `assets/soundfonts/GeneralUser_GS.sf2` (automatically falls back to macOS `/System/Library/Components/CoreAudio.component/Contents/Resources/gs_instruments.dls` if absent).
+4. Optional `.env` keys for Pexels or Unsplash image sourcing (uses The Cat API with zero keys by default):
    ```env
    PEXELS_API_KEY=your_key_here
    UNSPLASH_ACCESS_KEY=your_key_here
@@ -86,35 +96,26 @@ Full scripts and analysis live in [experiments/README.md](experiments/README.md)
 
 ---
 
-## Usage
+## CLI Usage
 
-Run a 1-hour mix + 25s vertical Short funnel (random mood, fresh Vision-verified wide cat, dry run):
+Run the full pipeline (60-minute mix + 25s vertical Short funnel, dry run):
 ```bash
-uv run lol run --minutes 60 --dry-run
+uv run yt-music-manager run --minutes 60 --dry-run
 ```
 
-Run live and upload both the 1-hour mix (into its mood playlist) and the Short funnel as Private:
+Run live and publish both the 1-hour mix (assigned to its mood playlist) and Short funnel as Private:
 ```bash
-uv run lol run --preset funky_lobby --minutes 60 --privacy private
+uv run yt-music-manager run --preset funky_lobby --minutes 60 --privacy private
 ```
 
-Useful flags & subcommands:
-- `uv run lol presets` — list available station moods
-- `uv run lol preview-cats --count 12` — generate an OCR + Vision-filtered cat contact sheet
+Additional commands & flags (`lol` is also registered as a short alias):
+- `uv run yt-music-manager presets` — list configured mood profiles
+- `uv run yt-music-manager preview-cats --count 12` — generate an OCR + Vision-filtered contact sheet
 - `--no-short` — skip the 9:16 Short funnel
-- `--no-place` — omit the liminal place subtitle (`tape_01 // lobby funk`)
 - `--no-playlist` — skip YouTube playlist insertion
 - `--visual-mode static` — render a static frame without the bottom progress bar
-- `--crossfade-seconds 8` — adjust equal-power crossfade length (default `8.0s`)
-- `--blank-title` — uses invisible Braille Pattern Blank (`\u2800`)
-- `--backend musicgen` — switch from symbolic+FluidSynth to local `facebook/musicgen-small`
-
----
-
-## YouTube OAuth Notes
-
-* While your Google Cloud OAuth consent screen is in **Testing** mode, `token.json` expires every **7 days** (`RefreshError`). The CLI detects this automatically and opens your browser to re-authorize; clicking **Publish App** on the consent screen keeps refresh tokens active long-term.
-* Verify your YouTube account phone number in **YouTube Studio → Settings → Channel → Feature eligibility** to unlock >15-minute uploads and custom thumbnails via API.
+- `--crossfade-seconds 8` — adjust equal-power crossfade duration (default `8.0s`)
+- `--backend musicgen` — use batched local `facebook/musicgen-small` instead of symbolic synthesis
 
 ---
 

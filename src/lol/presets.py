@@ -1,4 +1,4 @@
-"""Curated station moods with distinct musical DNA for Wanderer Archives."""
+"""Curated station mood profiles with distinct symbolic musical DNA."""
 
 from __future__ import annotations
 

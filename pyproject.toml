@@ -1,7 +1,7 @@
 [project]
 name = "lol"
 version = "0.1.0"
-description = "Automated local-AI elevator/lounge music YouTube pipeline for Wanderer Archives"
+description = "Automated local music synthesis, FFmpeg media pipeline, and YouTube Data API v3 publishing manager"
 readme = "README.md"
 authors = [
     { name = "Qeya", email = "qeyalol@gmail.com" }
@@ -27,6 +27,7 @@ dev = [
 
 [project.scripts]
 lol = "lol:main"
+yt-music-manager = "lol:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
