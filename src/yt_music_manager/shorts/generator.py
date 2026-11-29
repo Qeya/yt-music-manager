@@ -88,12 +88,27 @@ def extract_short_audio_clip(
     return output_wav, out.shape[0] / TARGET_SAMPLE_RATE
 
 
+def format_mix_length_label(seconds: float | None) -> str:
+    """Format duration in seconds into a friendly label like '1h', '30m', '1.5h', etc."""
+    if seconds is None or seconds <= 0:
+        return ""
+    minutes = round(seconds / 60.0)
+    if minutes >= 60:
+        hours = minutes / 60.0
+        if hours.is_integer():
+            return f"{int(hours)}h"
+        return f"{hours:.1f}h"
+    if minutes > 0:
+        return f"{int(minutes)}m"
+    return ""
+
+
 def render_short_poster(
     thumbnail_path: Path,
     output_path: Path,
     *,
     top_caption: str,
-    bottom_caption: str = "full 1h mix on channel",
+    bottom_caption: str = "full mix on channel",
 ) -> Path:
     """Compose a 1080x1920 vertical frame: blurred cat backdrop + centered wide cat + minimal captions."""
     w, h = SHORT_SIZE
@@ -146,6 +161,8 @@ def build_short_bundle(
     full_mix_title: str,
     tags: list[str] | None = None,
     clip_seconds: float = 25.0,
+    mix_duration_seconds: float | None = None,
+    bottom_caption: str | None = None,
 ) -> ShortResult:
     """Build a 9:16 vertical Short MP4 (with progress bar) and YouTube upload metadata JSON."""
     shorts_dir.mkdir(parents=True, exist_ok=True)
@@ -154,7 +171,11 @@ def build_short_bundle(
     short_mp4 = shorts_dir / f"{short_name}.mp4"
     meta_json = shorts_dir / f"{short_name}_metadata.json"
 
-    render_short_poster(thumbnail_path, poster_path, top_caption=full_mix_title)
+    duration_label = format_mix_length_label(mix_duration_seconds)
+    mix_label = f"full {duration_label} mix" if duration_label else "full mix"
+    bot_caption = bottom_caption if bottom_caption is not None else f"{mix_label} on channel"
+
+    render_short_poster(thumbnail_path, poster_path, top_caption=full_mix_title, bottom_caption=bot_caption)
     _, dur_sec = extract_short_audio_clip(source_wavs, short_wav, clip_seconds=clip_seconds)
 
     try:
@@ -177,7 +198,7 @@ def build_short_bundle(
     short_tags = list(dict.fromkeys([*(tags or []), "shorts", "background music"]))
     payload = {
         "title": f"{title} #shorts" if "#shorts" not in title.lower() else title,
-        "description": f"full 1h mix: {full_mix_title}\n\n#shorts #jazz #elevator",
+        "description": f"{mix_label}: {full_mix_title}\n\n#shorts #jazz #elevator",
         "tags": short_tags,
         "duration_seconds": round(dur_sec, 2),
         "video_path": str(short_mp4),

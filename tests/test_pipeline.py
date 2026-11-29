@@ -15,7 +15,7 @@ from scipy.io import wavfile
 from yt_music_manager.audio import GenerationConfig
 from yt_music_manager.cli import _format_title, build_parser
 from yt_music_manager.presets import PRESETS, get_preset
-from yt_music_manager.shorts import build_short_bundle
+from yt_music_manager.shorts import ShortResult, build_short_bundle, format_mix_length_label
 from yt_music_manager.symbolic import SongSpec, SymbolicMusicGenerator, compose_song_midi
 from yt_music_manager.thumbnails import (
     ThumbnailCandidate,
@@ -186,6 +186,12 @@ def test_stitch_motion_mp4_and_short_funnel(tmp_path: Path) -> None:
         clip_seconds=8.0,
     )
     assert short_res.video_path.exists() and short_res.poster_path.exists()
+    short_meta = json.loads(short_res.metadata_path.read_text(encoding="utf-8"))
+    assert "full mix:" in short_meta["description"]
+    assert format_mix_length_label(3600) == "1h"
+    assert format_mix_length_label(1800) == "30m"
+    assert format_mix_length_label(5400) == "1.5h"
+    assert format_mix_length_label(None) == ""
     ffprobe = shutil.which("ffprobe")
     if ffprobe:
         probe_main = subprocess.run(

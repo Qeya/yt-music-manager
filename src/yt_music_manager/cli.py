@@ -327,6 +327,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
             title=title,
             full_mix_title=title,
             tags=list(preset.tags),
+            mix_duration_seconds=bundle.duration_seconds,
         )
         print(f"  Short ready: {short_res.video_path} ({short_res.duration_seconds:.1f}s)")
     else:
