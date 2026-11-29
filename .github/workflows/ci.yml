@@ -18,7 +18,7 @@ jobs:
       - name: Install system dependencies
         run: |
           brew update --quiet
-          brew install fluidsynth tesseract
+          brew install ffmpeg fluidsynth tesseract
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v5
