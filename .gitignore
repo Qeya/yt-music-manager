@@ -23,6 +23,8 @@ token.json
 /shorts/
 /temp_clips/
 /experiments/out/
+/rehan/
+/humanize-comments/
 *.wav
 *.mp3
 *.mp4
