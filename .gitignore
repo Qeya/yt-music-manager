@@ -18,11 +18,11 @@ client_secret*.json
 token.json
 
 # Generated media and runtime artifacts
-assets/
-output/
-shorts/
-temp_clips/
-experiments/out/
+/assets/
+/output/
+/shorts/
+/temp_clips/
+/experiments/out/
 *.wav
 *.mp3
 *.mp4
