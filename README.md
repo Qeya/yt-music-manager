@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/Tooling-uv-DE5FE9?style=flat&logo=astral&logoColor=white" alt="uv" />
   <a href="https://www.youtube.com/@%E4%B9%87vo"><img src="https://img.shields.io/badge/YouTube-@%E4%B9%87vo-FF0000?style=flat&logo=youtube&logoColor=white" alt="YouTube Channel" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS_(Apple_Silicon)-222222?style=flat&logo=apple&logoColor=white" alt="macOS Apple Silicon" />
+  <a href="https://github.com/Qeya/yt-music-manager/actions/workflows/ci.yml"><img src="https://github.com/Qeya/yt-music-manager/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
 An automated local music generation, media mastering, and YouTube publishing pipeline (`yt-music-manager`) engineered to run end-to-end on consumer hardware (**8 GB Apple Silicon**).
